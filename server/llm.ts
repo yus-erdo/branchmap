@@ -21,7 +21,13 @@ const DEFAULTS: Record<Provider, { answer: string; followup: string; webTool: st
 export const PROVIDER: Provider = resolveProvider();
 export const ANSWER_MODEL = process.env.ANSWER_MODEL || DEFAULTS[PROVIDER].answer;
 export const FOLLOWUP_MODEL = process.env.FOLLOWUP_MODEL || DEFAULTS[PROVIDER].followup;
-const ANSWER_EFFORT = process.env.ANSWER_EFFORT ?? "low";
+const EFFORT_SUFFIX = /-(low|medium|high|xhigh|max)$/;
+export const ANSWER_EFFORT: string | null =
+  PROVIDER === "gemini"
+    ? null
+    : PROVIDER === "antigravity"
+      ? (ANSWER_MODEL.match(EFFORT_SUFFIX)?.[1] ?? process.env.ANSWER_EFFORT ?? "low")
+      : (process.env.ANSWER_EFFORT ?? "low");
 
 let providerPromise: Promise<LLMProvider> | null = null;
 function loadProvider(): Promise<LLMProvider> {
@@ -63,7 +69,7 @@ export async function* streamAnswer(
   const provider = await loadProvider();
   const prompt = `${chainContext(chain, parentBody)}New question: ${question}`;
   const systemPrompt = ANSWER_SYSTEM + (web ? webAddendum(DEFAULTS[PROVIDER].webTool) : "");
-  yield* provider.stream({ prompt, systemPrompt, model: ANSWER_MODEL, effort: ANSWER_EFFORT, web, abort });
+  yield* provider.stream({ prompt, systemPrompt, model: ANSWER_MODEL, effort: ANSWER_EFFORT ?? undefined, web, abort });
 }
 
 const FOLLOWUP_SYSTEM = `You suggest follow-up questions for an exploration mind map.
