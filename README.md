@@ -28,6 +28,8 @@ It runs on your own machine and uses your existing AI subscription — no API ke
   answers from what it already knows and has no tools.
 - **Saved maps:** maps are stored in SQLite and saved automatically. A ☰ list lets you open, rename
   and delete them, and the open map's ID is in the URL, so you can bookmark it.
+- **Model badge:** a pill in the top bar shows the active provider, answer model, and effort level
+  (hover for full details, including the follow-up model).
 - **Light and dark themes** that follow your system setting.
 
 ![A finished map: "How do black holes form?" branching into gravitational waves, with follow-up questions around each box](docs/screenshot.png)
@@ -100,6 +102,7 @@ on your subscription, so keep it on localhost or a trusted network.
   - `db.ts` stores maps in two tables, `maps` and `nodes`, with each node's data as JSON. Saving
     replaces a map's nodes, and `updated_at` only changes when the content actually changed.
 - **API:**
+  - `GET /api/health` returns the active provider, models, and effort level.
   - `POST /api/answer` streams the answer as server-sent events.
   - `POST /api/followups` returns the follow-up questions.
   - `GET`, `PUT`, `PATCH` and `DELETE` on `/api/maps[/:id]` manage saved maps.
