@@ -1,4 +1,13 @@
 export type ChainStep = { question: string; tldr: string };
+export type HealthInfo = {
+  ok: boolean;
+  provider: string;
+  answerModel: string;
+  effort: string | null;
+  followupModel: string;
+};
+
+export const fetchHealth = () => fetch("/api/health").then((r) => json<HealthInfo>(r));
 
 export async function streamAnswer(
   req: { question: string; chain: ChainStep[]; parentBody?: string; web?: boolean },

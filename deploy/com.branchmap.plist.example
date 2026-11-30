@@ -14,7 +14,16 @@
     <key>NODE_ENV</key><string>production</string>
     <key>PORT</key><string>5180</string>
     <key>HOST</key><string>::</string>
+    <key>PROVIDER</key><string>claude</string>
     <key>CLAUDE_PATH</key><string>/Users/YOU/.local/bin/claude</string>
+    <!-- For Gemini subscription via Antigravity CLI, set PROVIDER to antigravity (and optionally AGY_PATH):
+    <key>PROVIDER</key><string>antigravity</string>
+    <key>AGY_PATH</key><string>/opt/homebrew/bin/agy</string>
+    -->
+    <!-- For Gemini CLI (Code Assist Enterprise / API key), set PROVIDER to gemini (and optionally GEMINI_PATH):
+    <key>PROVIDER</key><string>gemini</string>
+    <key>GEMINI_PATH</key><string>/opt/homebrew/bin/gemini</string>
+    -->
   </dict>
   <key>RunAtLoad</key><true/>
   <key>KeepAlive</key><true/>

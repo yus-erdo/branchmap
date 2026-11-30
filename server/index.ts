@@ -2,14 +2,16 @@ import { Hono } from "hono";
 import { serve } from "@hono/node-server";
 import { serveStatic } from "@hono/node-server/serve-static";
 import { streamSSE } from "hono/streaming";
-import { streamAnswer, followups, ANSWER_MODEL, FOLLOWUP_MODEL, type ChainStep } from "./llm.ts";
+import { streamAnswer, followups, PROVIDER, ANSWER_MODEL, ANSWER_EFFORT, FOLLOWUP_MODEL, type ChainStep } from "./llm.ts";
 import { listMaps, getMap, saveMap, renameMap, deleteMap, DB_PATH, type NodeIn } from "./db.ts";
 
 const app = new Hono();
 const PORT = Number(process.env.PORT ?? 5180);
 const HOST = process.env.HOST ?? "::";
 
-app.get("/api/health", (c) => c.json({ ok: true, answerModel: ANSWER_MODEL, followupModel: FOLLOWUP_MODEL }));
+app.get("/api/health", (c) =>
+  c.json({ ok: true, provider: PROVIDER, answerModel: ANSWER_MODEL, effort: ANSWER_EFFORT, followupModel: FOLLOWUP_MODEL }),
+);
 
 app.post("/api/answer", async (c) => {
   const { question, chain = [], parentBody, web = false } = await c.req.json<{ question: string; chain?: ChainStep[]; parentBody?: string; web?: boolean }>();
@@ -75,5 +77,5 @@ if (process.env.NODE_ENV === "production") {
 }
 
 serve({ fetch: app.fetch, port: PORT, hostname: HOST }, () =>
-  console.log(`branchmap api on http://${HOST}:${PORT} (answers: ${ANSWER_MODEL}, follow-ups: ${FOLLOWUP_MODEL}, db: ${DB_PATH})`),
+  console.log(`branchmap api on http://${HOST}:${PORT} (provider: ${PROVIDER}, answers: ${ANSWER_MODEL}, follow-ups: ${FOLLOWUP_MODEL}, db: ${DB_PATH})`),
 );

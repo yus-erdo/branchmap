@@ -12,7 +12,7 @@ import {
 import { ActionsCtx, AnswerCard, GhostChip, AskerChip, CenterEdge, type Actions } from "./nodes.tsx";
 import { parseRaw, type AppNode, type AppEdge, type AnswerNode, type GhostNode, type AskerNode } from "./types.ts";
 import { freeAngle, placeChild, placeGhosts, chipSpot, askerAngle, settle, angleTo } from "./layout.ts";
-import { streamAnswer, fetchFollowups, mapsApi, type ChainStep, type MapSummary, type SavedNode } from "./api.ts";
+import { streamAnswer, fetchFollowups, fetchHealth, mapsApi, type ChainStep, type HealthInfo, type MapSummary, type SavedNode } from "./api.ts";
 import { Sidebar, mapTitle } from "./Sidebar.tsx";
 
 const LEGACY_KEY = "branchmap:v1"; // where the single pre-database map lived
@@ -66,6 +66,10 @@ function Canvas() {
   const [sidebar, setSidebar] = useState(false);
   const [booting, setBooting] = useState(true);
   const [saveState, setSaveState] = useState<"saved" | "saving" | "error">("saved");
+  const [health, setHealth] = useState<HealthInfo | null>(null);
+  useEffect(() => {
+    fetchHealth().then(setHealth).catch(() => {});
+  }, []);
   // Web search for new questions; remembered per browser. Each card keeps the setting it was asked with.
   const [web, setWebState] = useState(() => {
     try {
@@ -433,6 +437,7 @@ function Canvas() {
         </button>
         <strong>branchmap</strong>
         {title && <span className="topbar-title" title={title}>{title}</span>}
+        {health && <ModelBadge health={health} />}
         <button
           className={`web-toggle ${web ? "is-on" : ""}`}
           aria-pressed={web}
@@ -463,6 +468,23 @@ function Canvas() {
       )}
       {!booting && nodes.length === 0 && <FirstQuestion onAsk={startMap} />}
     </ActionsCtx.Provider>
+  );
+}
+
+function ModelBadge({ health }: { health: HealthInfo }) {
+  const model = health.effort && health.answerModel.endsWith(`-${health.effort}`)
+    ? health.answerModel.slice(0, -(health.effort.length + 1))
+    : health.answerModel;
+  const parts = [health.provider, model, health.effort].filter(Boolean);
+  const tip = [
+    `Provider: ${health.provider}`,
+    `Answer model: ${health.answerModel}${health.effort ? ` (effort: ${health.effort})` : ""}`,
+    `Follow-up model: ${health.followupModel}`,
+  ].join("\n");
+  return (
+    <span className="model-badge" title={tip}>
+      {parts.join(" · ")}
+    </span>
   );
 }
 
